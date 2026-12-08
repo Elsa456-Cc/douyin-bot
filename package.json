@@ -6,7 +6,8 @@
   "main": "src/server.js",
   "scripts": {
     "setup": "playwright install chromium",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
   },
   "engines": {
     "node": ">=18"
