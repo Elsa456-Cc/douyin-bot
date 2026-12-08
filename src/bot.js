@@ -6,11 +6,9 @@ import { fileURLToPath } from "url";
 import { chat, resolveProvider } from "./llm.js";
 import { config, DATA_DIR } from "./config.js";
 import { snapshot } from "./selector.js";
-import { loadReplyTimes, saveReplyTimes, pruneReplyTimes, getMessageKey } from "./runtime-utils.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SESSION_PATH = path.join(DATA_DIR, "session.json");
-const REPLY_HISTORY_PATH = path.join(DATA_DIR, "reply-times.json");
 const SAVE_SESSION_EVERY = 30_000;
 
 export const state = {
@@ -45,17 +43,16 @@ function hashCode(s) {
   return (h >>> 0).toString(36);
 }
 
-const replyTimes = loadReplyTimes(REPLY_HISTORY_PATH);
-state.replyCount = replyTimes.length;
+const replyTimes = [];
 function canReply() {
-  if (pruneReplyTimes(replyTimes)) saveReplyTimes(REPLY_HISTORY_PATH, replyTimes);
+  const dayAgo = Date.now() - 86400_000;
+  while (replyTimes.length && replyTimes[0] < dayAgo) replyTimes.shift();
   const hourAgo = Date.now() - 3600_000;
   const lastHour = replyTimes.filter(t => t >= hourAgo).length;
   return lastHour < config.maxPerHour && replyTimes.length < config.maxPerDay;
 }
 function recordReply() {
   replyTimes.push(Date.now());
-  saveReplyTimes(REPLY_HISTORY_PATH, replyTimes);
   state.replyCount++;
 }
 
@@ -140,19 +137,15 @@ async function scanLoop() {
         return tag + who + m.body;
       }).join("\n");
 
-      const pending = msgs
-        .map((message, index) => ({ message, key: getMessageKey(message, index) }))
-        .filter(({ message, key }) => message.atMe && !seenIds.has(key));
+      const pending = msgs.filter(m => m.atMe && !seenIds.has(hashCode(m.nick + "|" + m.body)));
 
       if (pending.length === 0) {
         await sleep(1800);
         continue;
       }
 
-      const selected = pending[pending.length - 1];
-      const target = selected.message;
-      seenIds.add(selected.key);
-      if (seenIds.size > 2000) seenIds.delete(seenIds.values().next().value);
+      const target = pending[pending.length - 1];
+      seenIds.add(hashCode(target.nick + "|" + target.body));
 
       if (!canReply()) {
         log("warn", `到上限了（小时 ${config.maxPerHour} / 天 ${config.maxPerDay}），跳过`);

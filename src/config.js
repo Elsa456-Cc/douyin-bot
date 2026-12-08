@@ -21,7 +21,6 @@ export const DEFAULT_CONFIG = {
 };
 
 export let config = { ...DEFAULT_CONFIG };
-let envApiKey = "";
 
 export function loadConfig() {
   try {
@@ -33,8 +32,7 @@ export function loadConfig() {
     console.warn("[config] 读取失败，用默认值：", e.message);
   }
 
-  envApiKey = process.env.LLM_API_KEY || "";
-  if (envApiKey) config.apiKey = envApiKey;
+  if (process.env.LLM_API_KEY) config.apiKey = process.env.LLM_API_KEY;
   if (process.env.LLM_BASE_URL) config.baseUrl = process.env.LLM_BASE_URL;
   if (process.env.LLM_MODEL) config.model = process.env.LLM_MODEL;
 
@@ -44,15 +42,7 @@ export function loadConfig() {
 function persist() {
   try {
     mkdirSync(DATA_DIR, { recursive: true });
-    const persisted = { ...config };
-    if (envApiKey) {
-      let savedApiKey = "";
-      try {
-        if (existsSync(CONFIG_PATH)) savedApiKey = JSON.parse(readFileSync(CONFIG_PATH, "utf8")).apiKey || "";
-      } catch (_) {}
-      persisted.apiKey = savedApiKey;
-    }
-    writeFileSync(CONFIG_PATH, JSON.stringify(persisted, null, 2), "utf8");
+    writeFileSync(CONFIG_PATH, JSON.stringify(config, null, 2), "utf8");
   } catch (e) {
     console.warn("[config] 写入失败：", e.message);
   }

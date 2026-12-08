@@ -22,8 +22,6 @@
 
 ## 安装
 
-需要 Node.js 20 或更高版本（Playwright 1.65.2 的运行要求）。
-
 ```bash
 npm install
 npm run setup
@@ -48,7 +46,7 @@ npm start
 
 - `DEFAULTS` —— 所有阈值。改这里不用碰页面内代码，Node 侧直接生效。
 - `pickList()` —— 怎么在整页里选出消息区。
-- `parseNode()` —— 怎么把一条消息拆成 `{id, nick, body, atMe, quote}`。
+- `parseNode()` —— 怎么把一条消息拆成 `{nick, body, atMe, quote}`。
 
 打分的主权重是「子元素高度变异系数」：会话列表每条高度几乎一致，消息区长长短短。如果哪天抖音改成均匀气泡，这个假设就崩了，得换别的特征。
 
