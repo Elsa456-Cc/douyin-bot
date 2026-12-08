@@ -114,7 +114,8 @@ export function scanPage(args) {
       '[class*="reply"],[class*="quote"],[class*="mention"],[class*="Replay"],[class*="refer"]'
     );
 
-    return { nick, body, raw: raw.slice(0, cfg.bodyMaxLen), atMe, quote };
+    const id = k.getAttribute("data-message-id") || k.getAttribute("data-msg-id") || k.id || "";
+    return { id, nick, body, raw: raw.slice(0, cfg.bodyMaxLen), atMe, quote };
   }
 
   const { el, info } = pickList();
