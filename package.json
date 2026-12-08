@@ -1,0 +1,17 @@
+{
+  "name": "douyin-bot",
+  "version": "1.6.0",
+  "private": true,
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "setup": "playwright install chromium",
+    "start": "node src/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "playwright": "^1.51.0"
+  }
+}
