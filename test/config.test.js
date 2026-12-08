@@ -64,6 +64,15 @@ describe("config", () => {
     assert.ok(!existsSync(CONFIG_PATH) || !JSON.parse(readFileSync(CONFIG_PATH, "utf8")).apiKey?.includes("env-key-123"));
   });
 
+  it("环境变量 Key 不会因保存其他配置而写入磁盘", () => {
+    process.env.LLM_API_KEY = "env-secret-must-not-persist";
+    loadConfig();
+    updateConfig({ myNick: "保存其他配置" });
+    const onDisk = JSON.parse(readFileSync(CONFIG_PATH, "utf8"));
+    assert.notEqual(onDisk.apiKey, "env-secret-must-not-persist");
+    assert.equal(config.apiKey, "env-secret-must-not-persist");
+  });
+
   it("默认值与 DEFAULT_CONFIG 一致", () => {
     assert.deepEqual(
       { delayMin: 3, delayMax: 8, maxPerHour: 20, maxPerDay: 100 },
